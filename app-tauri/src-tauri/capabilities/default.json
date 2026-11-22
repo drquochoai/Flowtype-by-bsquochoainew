@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "FlowType windows: only core events + our own ipc command",
+  "windows": ["main", "overlay"],
+  "permissions": ["core:default"]
+}

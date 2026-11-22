@@ -1,0 +1,19 @@
+{
+  "name": "flowtype-tauri",
+  "private": true,
+  "version": "0.6.0",
+  "type": "module",
+  "description": "FlowType by bsquochoainew — bản Tauri (Rust + WebView2), dùng chung giao diện với ../app",
+  "scripts": {
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "vite:build": "vite build",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@tauri-apps/api": "^2",
+    "@tauri-apps/cli": "^2",
+    "typescript": "^5.5.4",
+    "vite": "^5.4.2"
+  }
+}

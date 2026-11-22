@@ -1,0 +1,1 @@
+{"default":{"identifier":"default","description":"FlowType windows: only core events + our own ipc command","local":true,"windows":["main","overlay"],"permissions":["core:default"]}}
