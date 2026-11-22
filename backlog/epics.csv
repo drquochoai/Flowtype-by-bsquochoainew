@@ -1,0 +1,25 @@
+Epic,ID,Feature,Priority,Platform,Dependencies,Owner,Estimated engineer days,Acceptance
+Research,E0-01,REA doctor and source map,P0,Windows dev host,Node and npm,Research,2,REA evidence bundle and source references
+Research,E0-02,Competitor UX behavior matrix,P0,Windows/Android,E0-01,Research UX,3,Tagged proof and unsupported claims
+Core,E1-01,Gemini Live WSS with mock playback,P0,All,API key,Core,4,Interim final and 10min flow tested
+Core,E1-02,PCM capture and bounded queue,P0,All,E1-01,Core,5,Bounded RAM and no data loss across device changes
+Security,E2-01,BYOK secure vault,P0,Windows/Android,E1-01,Security,3,No key in config or logs
+Security,E2-02,Ephemeral token broker,P1,All,Authentication provider,Backend,5,Restricted short-lived tokens and budgets
+Windows,E3-01,Focus snapshot and safe clipboard transaction,P0,Windows,E1-01,Windows,8,No wrong-target insertion and clipboard race tests
+Windows,E3-02,Hotkey hold toggle and collision detection,P0,Windows,E3-01,Windows,4,Ctrl Space conflict and cancel tested
+Android,E4-01,Bubble overlay and permission UX,P0,Android,Accessibility policy review,Android,8,Gboard stays active and secure field hide
+Android,E4-02,Accessibility paste adapter,P0,Android,E4-01,Android,6,No ACTION_SET_TEXT destructive overwrite
+Android,E4-03,Voice IME with InputConnection,P0,Android,E1-01,Android,6,commitText correct cursor and no duplicate
+Android,E4-04,Rust JNI headless lifecycle feasibility,P0,Android,E1-01,Android Rust,4,Works when settings WebView closed
+UX,E5-01,Onboarding and recovery cards,P1,Windows/Android,E1-01,Frontend UX,6,First dictation with tested consent and repair
+UX,E5-02,Tray and no-focus overlay,P1,Windows/macOS,E3-02,Frontend,4,No focus steal and high contrast
+Quality,E8-01,Automated transcript event fixture harness,P0,All,E1-01,QA,4,Reorder retry cancel assertions pass
+Quality,E8-02,300 utterance gold corpus,P1,All,E1-01,QA Speech,7,WER CER number metrics reproducible
+MacLinux,E6-01,macOS accessibility and paste,P2,macOS,E3-01,Native,7,Supported editors matrix verified
+MacLinux,E6-02,Linux X11 and Wayland portal matrix,P2,Linux,E3-01,Native,10,Each DE support documented
+Product,E9-01,Deterministic snippets and glossary,P2,All,E1-01,Core,5,Longest-match no partial triggers
+Product,E9-02,Per app style and privacy scope,P2,All,E9-01,Core UX,6,No context read without opt in
+Product,E9-03,Voice command separate model,P3,Desktop,E9-02,AI Integrations,7,Selected-text consent and no auto send
+iOS,E7-01,iOS main-app audio and copy,P3,iOS,E1-01,iOS,6,No keyboard microphone claim
+iOS,E7-02,Keyboard extension App Review gate,P3,iOS,E7-01,iOS,8,Review compliant or explicitly unsupported
+Release,E8-03,Signed artifacts CI and update,P3,All,All platform gates,DevOps,10,Reproducible signed builds
