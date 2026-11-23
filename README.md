@@ -1,3 +1,16 @@
+# FlowType by bsquochoainew
+
+Ứng dụng đọc chính tả cho Windows: giữ (hoặc bấm) phím tắt rồi nói → Gemini Live chuyển giọng thành chữ → (tùy chọn) Biên tập AI → dán vào ô đang gõ.
+
+| Thư mục | Bản | Ghi chú |
+|---|---|---|
+| [`app-tauri/`](app-tauri/README.md) | **Tauri 2 + Rust + WebView2 — bản chính** (v0.6.0) | exe ~4 MB. `npm run help` để xem các lệnh |
+| `app/` | Electron (v0.5.0) | Giao diện `app/src` dùng chung cho cả hai bản. Bản Electron cuối: nhánh `electron`, tag `electron-v0.5.0-final` |
+
+Phần dưới là gói đặc tả ban đầu (handover package).
+
+---
+
 # FlowType — handover package
 
 The main file is `MASTER_PLAN.md` (Vietnamese). The package is a product-and-engineering specification only; it does not contain a working application, tested REA evidence, or proprietary competitor binaries.
