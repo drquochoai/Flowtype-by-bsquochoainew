@@ -1246,31 +1246,62 @@ fn on_quick(app: &AppHandle) {
         show_main(app);
         return;
     }
+    let fg = win::foreground();
+    let is_self = win::pid_of(fg) == std::process::id();
+    {
+        let mut c = core(app);
+        c.target = Some(Target { hwnd: fg, is_self });
+        c.dict_meta = None;
+        c.quick_busy = Some(Instant::now()); // also guards the Ctrl+C below against key repeat
+    }
+    // Copy the selection: let go of the hotkey's modifiers first (else the app sees
+    // Ctrl+Alt+C), send Ctrl+C, and see whether the clipboard changes. No change =
+    // nothing selected (or the app ignores Ctrl+C) → use what is already on the clipboard.
+    let app2 = app.clone();
+    std::thread::spawn(move || {
+        let released = win::wait_mods_released(700);
+        let before = win::clip_seq();
+        let mut copied = false;
+        if !is_self {
+            win::ctrl_c();
+            let t0 = Instant::now();
+            while t0.elapsed() < Duration::from_millis(450) {
+                std::thread::sleep(Duration::from_millis(20));
+                if win::clip_seq() != before {
+                    copied = true;
+                    std::thread::sleep(Duration::from_millis(40)); // let the app finish writing all formats
+                    break;
+                }
+            }
+        }
+        mlog(&app2, "info", "Biên tập nhanh: sao chép vùng bôi đen", json!({ "copied": copied, "modsReleased": released }));
+        quick_start(&app2, fg, is_self, copied);
+    });
+}
+
+fn quick_start(app: &AppHandle, fg: isize, is_self: bool, copied: bool) {
     let text = read_clip();
     let chars = text.trim().chars().count();
     let problem = if chars == 0 {
-        Some("Clipboard không có chữ — bôi đen đoạn văn, nhấn Ctrl+C rồi bấm lại.".to_string())
+        Some("Chưa có chữ để biên tập — hãy bôi đen đoạn văn rồi bấm lại.".to_string())
     } else if chars > QUICK_MAX_CHARS {
         Some(format!("Đoạn văn quá dài ({chars} ký tự, tối đa {QUICK_MAX_CHARS}) — hãy chia nhỏ."))
     } else {
         None
     };
     if let Some(msg) = problem {
-        mlog(app, "warn", "Biên tập nhanh: clipboard không dùng được", json!({ "chars": chars }));
+        mlog(app, "warn", "Biên tập nhanh: không có chữ dùng được", json!({ "chars": chars, "copied": copied }));
+        {
+            let mut c = core(app);
+            c.quick_busy = None;
+            c.target = None;
+        }
         show_overlay(app);
         overlay_send(app, json!({ "kind": "error", "message": msg }));
         hide_overlay(app, 3500);
         return;
     }
-    let fg = win::foreground();
-    let is_self = win::pid_of(fg) == std::process::id();
-    mlog(app, "info", "Biên tập nhanh clipboard: bắt đầu", json!({ "chars": chars, "hwnd": fg, "isSelf": is_self }));
-    {
-        let mut c = core(app);
-        c.target = Some(Target { hwnd: fg, is_self });
-        c.dict_meta = None;
-        c.quick_busy = Some(Instant::now());
-    }
+    mlog(app, "info", "Biên tập nhanh: bắt đầu", json!({ "chars": chars, "hwnd": fg, "isSelf": is_self, "source": if copied { "selection" } else { "clipboard" } }));
     set_esc(true);
     to(app, "main", "quickedit:start", json!({ "text": text.trim() }));
 }

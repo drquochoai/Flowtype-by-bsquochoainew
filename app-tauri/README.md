@@ -6,19 +6,28 @@ Bản này dùng **chung giao diện** `../app/src`. Chỉ có hai phần khác:
 - `src-tauri/src/main.rs`: thay cho `../app/electron/main.cjs`.
 
 ## Chạy
-```bash
-npm install            # một lần
-npm run dev            # chạy thử (Vite + Rust, tự tải lại khi sửa giao diện)
-npx tauri build --no-bundle   # chỉ build exe: src-tauri/target/release/flowtype.exe
-npx tauri build        # build exe + bộ cài NSIS
-```
+Gõ `npm run help` để xem bảng này ngay trong terminal (mô tả nằm ở khóa `"//"` của `package.json`).
+
+| Lệnh | Làm gì |
+|---|---|
+| `npm install` | Cài thư viện (một lần) |
+| `npm run dev` | Chạy thử khi đang sửa code: Vite + Rust bản debug, sửa giao diện là tự tải lại |
+| `npm start` | Mở bản release đã build gần nhất, không build lại |
+| `npm run build` | Build thường: kiểm tra kiểu + exe release → `src-tauri/target/release/flowtype.exe` (~2–3 phút) |
+| `npm run portable` | Build rồi chép ra `release/FlowType-Tauri-<version>-portable.exe` |
+| `npm run portable:copy` | Chỉ chép exe đã build sang file portable |
+| `npm run installer` | Exe + bộ cài NSIS (`src-tauri/target/release/bundle/nsis/`) |
+| `npm run check` | Kiểm tra nhanh, không build: `tsc` + `cargo check` |
+| `npm run typecheck` | Chỉ kiểm tra kiểu TypeScript |
+
+Trước khi build: tắt FlowType Tauri đang chạy (exe đang mở thì không ghi đè được).
 Cần Rust (rustup) và Visual Studio Build Tools 2022 (C++), đã cài ngày 22/11/2026.
 Dữ liệu (config, keys.dat, log) nằm ở `%APPDATA%\app.flowtype.tauri`, tách riêng khỏi bản Electron. Lần đầu chạy, app tự nhập key từ `../app/.env` hoặc từ file `.env` đặt cạnh exe.
 
 ## Bản portable
 `release/FlowType-Tauri-0.6.0-portable.exe` (~4 MB, một file, không cần cài) = bản sao của
 `src-tauri/target/release/flowtype.exe`. Cần WebView2 Runtime (Windows 10/11 thường có sẵn).
-Dữ liệu vẫn lưu ở `%APPDATA%pp.flowtype.tauri` (không nằm cạnh exe).
+Dữ liệu vẫn lưu ở `%APPDATA%\app.flowtype.tauri` (không nằm cạnh exe).
 
 ## Đo ngày 22/11/2026
 | | Electron 0.5 | Tauri 0.6 |
@@ -42,7 +51,7 @@ Dữ liệu vẫn lưu ở `%APPDATA%pp.flowtype.tauri` (không nằm cạnh ex
 - Tổ hợp phím bị "nuốt" (app đang gõ không nhận), che phím Alt/Win để không mở menu/Start
 - Esc, phím số 1…9 trả lời lựa chọn trên thanh nổi (không gõ vào ô đang dùng)
 - Menu chọn nhanh chế độ đầu ra (mặc định `Shift+Alt+Space`) + nút chip trên thanh nổi
-- **Biên tập nhanh clipboard** (chỉ bản Tauri, mặc định `Ctrl+Alt+E`, đổi/tắt ở trang Phím tắt): bôi đen → `Ctrl+C` → bấm phím → biên tập AI đoạn trong clipboard (theo cài đặt Biên tập AI, chạy cả khi Biên tập AI đang tắt) rồi dán đè; bản đã biên tập ở lại clipboard; `Esc` hủy; tối đa 20 000 ký tự
+- **Biên tập nhanh** (chỉ bản Tauri, mặc định `Ctrl+Alt+E`, đổi/tắt ở trang Phím tắt): bôi đen → bấm phím → FlowType tự `Ctrl+C`, biên tập AI (theo cài đặt Biên tập AI, chạy cả khi Biên tập AI đang tắt) rồi dán đè; bản đã biên tập ở lại clipboard. Không bôi đen gì (clipboard không đổi sau `Ctrl+C`) → biên tập đoạn đang có trong clipboard. `Esc` hủy; tối đa 20 000 ký tự
 - Thanh nổi: 6 vị trí + tùy chỉnh, kéo thả để đặt chỗ, không lấy focus, xuyên chuột trừ vùng nút
 - Dán: kiểm tra cửa sổ đích, ghi + xác minh clipboard, Ctrl+V, khôi phục clipboard cũ (mọi định dạng)
 - Bảng hỏi khi Biên tập AI lỗi, lựa chọn dán / sao chép

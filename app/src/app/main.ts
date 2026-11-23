@@ -215,8 +215,8 @@ function mount(): void {
         </div>
 
         <div class="card" id="quick-card" hidden>
-          <div class="card-title">Biên tập nhanh đoạn đã sao chép</div>
-          <p class="muted small">Nói xong nhiều câu rồi mới muốn biên tập một lần? Bôi đen đoạn văn, nhấn <kbd>Ctrl</kbd> + <kbd>C</kbd>, rồi bấm phím dưới đây: FlowType biên tập AI đoạn trong clipboard (theo cài đặt <b>Biên tập AI</b> + ngôn ngữ đầu ra hiện tại) và dán đè vào chỗ đang bôi đen. Bản đã biên tập ở lại trong clipboard; <kbd>Esc</kbd> để hủy. Chạy được cả khi Biên tập AI cho đọc chính tả đang tắt.</p>
+          <div class="card-title">Biên tập nhanh đoạn đang bôi đen</div>
+          <p class="muted small">Nói xong nhiều câu rồi mới muốn biên tập một lần? Bôi đen đoạn văn rồi bấm phím dưới đây: FlowType tự sao chép đoạn đó, biên tập AI (theo cài đặt <b>Biên tập AI</b> + ngôn ngữ đầu ra hiện tại) và dán đè lên. Bản đã biên tập ở lại trong clipboard. Không bôi đen gì thì FlowType biên tập đoạn đang có sẵn trong clipboard. <kbd>Esc</kbd> để hủy. Chạy được cả khi Biên tập AI cho đọc chính tả đang tắt.</p>
           <div class="field">
             <label>Phím biên tập nhanh <span class="muted small">· để trống = tắt</span></label>
             <sl-input data-cfg="quickEditHotkey" id="quick-hk" spellcheck="false" placeholder="vd. Ctrl+Alt+E"></sl-input>
@@ -991,7 +991,7 @@ function applyConfig(p: PublicConfig): void {
     qErr.textContent = p.quickEditHotkeyError
       ? `⚠ ${p.quickEditHotkeyError}`
       : c.quickEditHotkey
-        ? `✓ Ctrl+C đoạn văn, rồi bấm ${c.quickEditHotkey} ở bất kỳ đâu.`
+        ? `✓ Bôi đen đoạn văn rồi bấm ${c.quickEditHotkey} ở bất kỳ đâu.`
         : "Đã tắt.";
     qErr.className = `small ${p.quickEditHotkeyError ? "hk-err" : "muted"}`;
   }

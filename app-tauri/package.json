@@ -4,11 +4,29 @@
   "version": "0.6.0",
   "type": "module",
   "description": "FlowType by bsquochoainew — bản Tauri (Rust + WebView2), dùng chung giao diện với ../app",
+  "//": {
+    "help": "In bảng này.",
+    "dev": "Chạy thử khi đang sửa code: Vite + Rust bản debug, sửa giao diện là tự tải lại. Không tạo file nào để phát hành.",
+    "start": "Mở bản release đã build gần nhất (src-tauri/target/release/flowtype.exe), không build lại.",
+    "build": "Build thường: kiểm tra kiểu + build exe release (~2–3 phút) → src-tauri/target/release/flowtype.exe. Không tạo bộ cài.",
+    "portable": "Build như `build` rồi chép ra release/FlowType-Tauri-<version>-portable.exe (một file ~4 MB, chạy không cần cài).",
+    "portable:copy": "Chỉ chép exe đã build sang file portable (không build lại).",
+    "installer": "Build exe + bộ cài NSIS (src-tauri/target/release/bundle/nsis/*.exe): cài cho user hiện tại, tự tải WebView2 nếu máy thiếu.",
+    "check": "Kiểm tra nhanh, không build: TypeScript (tsc) + Rust (cargo check).",
+    "typecheck": "Chỉ kiểm tra kiểu TypeScript.",
+    "vite:build": "Chỉ build giao diện vào dist/ (Tauri tự gọi bước này khi build)."
+  },
   "scripts": {
+    "help": "node scripts/help.mjs",
     "dev": "tauri dev",
-    "build": "tauri build",
-    "vite:build": "vite build",
-    "typecheck": "tsc --noEmit"
+    "start": "node scripts/start.mjs",
+    "build": "tsc --noEmit && tauri build --no-bundle",
+    "portable": "npm run build && node scripts/portable.mjs",
+    "portable:copy": "node scripts/portable.mjs",
+    "installer": "tsc --noEmit && tauri build",
+    "check": "tsc --noEmit && cargo check --manifest-path src-tauri/Cargo.toml",
+    "typecheck": "tsc --noEmit",
+    "vite:build": "vite build"
   },
   "devDependencies": {
     "@tauri-apps/api": "^2",

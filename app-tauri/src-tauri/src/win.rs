@@ -5,11 +5,11 @@
 use std::ffi::c_void;
 use windows_sys::Win32::Foundation::{GlobalFree, HWND, POINT, RECT};
 use windows_sys::Win32::Graphics::Gdi::{GetMonitorInfoW, MonitorFromPoint, MonitorFromWindow, MONITORINFO, MONITOR_DEFAULTTONEAREST};
-use windows_sys::Win32::System::DataExchange::{CloseClipboard, EmptyClipboard, EnumClipboardFormats, GetClipboardData, OpenClipboard, SetClipboardData};
+use windows_sys::Win32::System::DataExchange::{CloseClipboard, EmptyClipboard, EnumClipboardFormats, GetClipboardData, GetClipboardSequenceNumber, OpenClipboard, SetClipboardData};
 use windows_sys::Win32::System::Memory::{GlobalAlloc, GlobalLock, GlobalSize, GlobalUnlock, GMEM_MOVEABLE};
 use windows_sys::Win32::System::Registry::{RegDeleteKeyValueW, RegSetKeyValueW, HKEY_CURRENT_USER, REG_SZ};
 use windows_sys::Win32::UI::HiDpi::{GetDpiForMonitor, GetDpiForWindow, MDT_EFFECTIVE_DPI};
-use windows_sys::Win32::UI::Input::KeyboardAndMouse::{SendInput, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYEVENTF_KEYUP, VK_CONTROL, VK_LWIN, VK_MENU, VK_RWIN, VK_SHIFT};
+use windows_sys::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, SendInput, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYEVENTF_KEYUP, VK_CONTROL, VK_LWIN, VK_MENU, VK_RWIN, VK_SHIFT};
 use windows_sys::Win32::UI::WindowsAndMessaging::{
     GetCursorPos, GetForegroundWindow, GetSystemMetrics, GetWindowLongPtrW, GetWindowRect, GetWindowThreadProcessId, SetLayeredWindowAttributes, SetWindowLongPtrW,
     SetWindowPos, ShowWindow, GWL_EXSTYLE, LWA_ALPHA, SM_XVIRTUALSCREEN, SWP_ASYNCWINDOWPOS, SWP_NOACTIVATE, SWP_NOSIZE, SWP_SHOWWINDOW, SW_SHOWNOACTIVATE,
@@ -41,7 +41,36 @@ fn key(vk: u16, up: bool) -> INPUT {
 
 /// Release stray modifiers (the hotkey may still be held), then Ctrl+V.
 pub fn ctrl_v() -> u32 {
-    let v = b'V' as u16;
+    ctrl_key(b'V')
+}
+
+/// Same for Ctrl+C (copy the selection of the focused app).
+pub fn ctrl_c() -> u32 {
+    ctrl_key(b'C')
+}
+
+/// Changes every time any app writes the clipboard.
+pub fn clip_seq() -> u32 {
+    unsafe { GetClipboardSequenceNumber() }
+}
+
+/// Wait (max `max_ms`) until the user lets go of Ctrl/Shift/Alt/Win; true = released.
+pub fn wait_mods_released(max_ms: u64) -> bool {
+    let held = |vk: i32| unsafe { (GetAsyncKeyState(vk) as u16 & 0x8000) != 0 };
+    let t0 = std::time::Instant::now();
+    loop {
+        if ![0x10, 0x11, 0x12, 0x5B, 0x5C].iter().any(|v| held(*v)) {
+            return true;
+        }
+        if t0.elapsed().as_millis() as u64 >= max_ms {
+            return false;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(15));
+    }
+}
+
+fn ctrl_key(c: u8) -> u32 {
+    let v = c as u16;
     let seq = [
         key(VK_SHIFT, true),
         key(VK_MENU, true),
