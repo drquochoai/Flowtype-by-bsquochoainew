@@ -20,7 +20,7 @@ Gõ `npm run help` để xem bảng này ngay trong terminal (mô tả nằm ở
 | `npm run check` | Kiểm tra nhanh, không build: `tsc` + `cargo check` |
 | `npm run typecheck` | Chỉ kiểm tra kiểu TypeScript |
 
-Trước khi build: tắt FlowType Tauri đang chạy (exe đang mở thì không ghi đè được).
+`build`, `portable`, `installer` tự tắt FlowType Tauri đang chạy từ exe sắp bị ghi đè (Windows không cho ghi đè exe đang chạy — lỗi "Access is denied (os error 5)"). Chỉ tắt đúng bản đó, không đụng bản Electron.
 Cần Rust (rustup) và Visual Studio Build Tools 2022 (C++), đã cài ngày 22/11/2026.
 Dữ liệu (config, keys.dat, log) nằm ở `%APPDATA%\app.flowtype.tauri`, tách riêng khỏi bản Electron. Lần đầu chạy, app tự nhập key từ `../app/.env` hoặc từ file `.env` đặt cạnh exe.
 
