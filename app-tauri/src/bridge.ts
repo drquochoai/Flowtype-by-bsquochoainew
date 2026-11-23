@@ -1,5 +1,5 @@
-// window.flowtype for Tauri: the same contract as app/electron/preload.cjs
-// (see app/src/bridge.d.ts), implemented over ONE Rust command `ipc(channel, args)`
+// window.flowtype for Tauri: the same contract as electron/preload.cjs (branch electron)
+// (see src/ui/bridge.d.ts), implemented over ONE Rust command `ipc(channel, args)`
 // and ONE window event "ft" { channel, data }. The UI code is not changed.
 // Extras: binary media reads (media_read / media_chunk), file drag & drop
 // (WebView2 hides dropped-file paths → Tauri's native drop event gives them),
@@ -7,7 +7,7 @@
 
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
-import type { FlowtypeBridge, MetricsResponse } from "../../app/src/bridge";
+import type { FlowtypeBridge, MetricsResponse } from "./ui/bridge";
 import { summarize, suggestions, report } from "./metrics";
 
 const call = <T = any>(channel: string, ...args: unknown[]): Promise<T> => invoke<T>("ipc", { channel, args });

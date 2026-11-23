@@ -1,4 +1,4 @@
-// Hotkey specs (same format as app/electron/hotkey.cjs): "Ctrl+Shift+Space", "F9",
+// Hotkey specs (same format as electron/hotkey.cjs, branch electron): "Ctrl+Shift+Space", "F9",
 // "CtrlRight", "Ctrl+Alt+D"… = zero or more modifiers (Ctrl, Shift, Alt, Win) + ONE key
 // named like uiohook's UiohookKey / the browser's KeyboardEvent.code.
 //

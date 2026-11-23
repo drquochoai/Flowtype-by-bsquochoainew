@@ -1,4 +1,4 @@
-// @ts-nocheck — pure functions copied from app/electron/metrics.cjs (summary, rules, report).
+// @ts-nocheck — pure functions copied from electron/metrics.cjs (branch electron) (summary, rules, report).
 // The Tauri shell only stores/loads the JSONL records; the Insights page math runs here.
 
 // ---------------------------------------------------------------- summary

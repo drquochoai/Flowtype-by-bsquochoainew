@@ -1,9 +1,10 @@
-# FlowType — bản Tauri (Rust + WebView2)
+# FlowType — mã nguồn (Tauri 2 + Rust + WebView2)
 
-Bản Electron cũ ở `../app` **vẫn còn nguyên** (nhánh git `main`, tag `electron-v0.5.0-final`).
-Bản này dùng **chung giao diện** `../app/src`. Chỉ có hai phần khác:
-- `src/bridge.ts`: cung cấp `window.flowtype` cho giao diện, gửi lệnh sang Rust thay vì Electron.
-- `src-tauri/src/main.rs`: thay cho `../app/electron/main.cjs`.
+Người dùng bình thường: tải bản dựng sẵn ở trang **Releases** (xem [README gốc](../README.md)), không cần build.
+
+- `src/ui/`: giao diện (TypeScript + Shoelace), chuyển nguyên từ bản Electron cũ (nhánh `electron`, tag `electron-v0.5.0-final`).
+- `src/bridge.ts`: cung cấp `window.flowtype` cho giao diện, gửi lệnh sang Rust.
+- `src-tauri/src/`: phần Rust (thay cho `electron/main.cjs` cũ).
 
 ## Chạy
 Gõ `npm run help` để xem bảng này ngay trong terminal (mô tả nằm ở khóa `"//"` của `package.json`).
@@ -20,11 +21,15 @@ Gõ `npm run help` để xem bảng này ngay trong terminal (mô tả nằm ở
 | `npm run check` | Kiểm tra nhanh, không build: `tsc` + `cargo check` |
 | `npm run typecheck` | Chỉ kiểm tra kiểu TypeScript |
 
-`build`, `portable`, `installer` tự tắt FlowType Tauri đang chạy từ exe sắp bị ghi đè (Windows không cho ghi đè exe đang chạy — lỗi "Access is denied (os error 5)"). Chỉ tắt đúng bản đó, không đụng bản Electron.
+`build`, `portable`, `installer` tự tắt FlowType Tauri đang chạy từ exe sắp bị ghi đè (Windows không cho ghi đè exe đang chạy — lỗi "Access is denied (os error 5)"). Chỉ tắt đúng bản đó.
 Cần Rust (rustup) và Visual Studio Build Tools 2022 (C++), đã cài ngày 22/11/2026.
-Dữ liệu (config, keys.dat, log) nằm ở `%APPDATA%\app.flowtype.tauri`, tách riêng khỏi bản Electron. Lần đầu chạy, app tự nhập key từ `../app/.env` hoặc từ file `.env` đặt cạnh exe.
+Dữ liệu (config, keys.dat, log) nằm ở `%APPDATA%\app.flowtype.tauri`, tách riêng khỏi bản Electron. Mỗi lần chạy, app tự nhập key (`VITE_GEMINI_API_KEY`) từ file `.env` đặt cạnh exe hoặc ở thư mục hiện tại (`app-tauri/.env` khi chạy `npm run dev` / `npm start`).
 
-## Bản portable
+## Phát hành lên GitHub Releases
+Tăng `version` ở `package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` → commit → `git tag vX.Y.Z && git push origin vX.Y.Z`.
+Workflow `../.github/workflows/release.yml` build trên `windows-latest` và đăng `FlowType-Setup-X.Y.Z.exe` + `FlowType-Portable-X.Y.Z.exe`.
+
+## Bản portable (build tại máy)
 `release/FlowType-Tauri-0.6.0-portable.exe` (~4 MB, một file, không cần cài) = bản sao của
 `src-tauri/target/release/flowtype.exe`. Cần WebView2 Runtime (Windows 10/11 thường có sẵn).
 Dữ liệu vẫn lưu ở `%APPDATA%\app.flowtype.tauri` (không nằm cạnh exe).
@@ -42,7 +47,7 @@ Dữ liệu vẫn lưu ở `%APPDATA%\app.flowtype.tauri` (không nằm cạnh e
 - `win.rs`: Win32 (focus, Ctrl+V, vị trí thanh nổi theo pixel thật, clipboard mọi định dạng, tự chạy).
 - `media.rs`: FFmpeg (tìm / tải bằng curl.exe + tar.exe), tách PCM 16 kHz, cắt đoạn Opus/FLAC.
 - `ekeys.rs`: đọc kho key của bản Electron (safeStorage = AES-256-GCM, khóa trong "Local State").
-- `../src/metrics.ts`: phần tính toán trang Hiệu năng (chép từ `app/electron/metrics.cjs`).
+- `../src/metrics.ts`: phần tính toán trang Hiệu năng (chép từ `electron/metrics.cjs` của nhánh `electron`).
 
 ## Đã chuyển đủ (22/11/2026)
 - Cấu hình (cùng quy tắc kiểm tra như `setConfig` của Electron), kho key DPAPI, log (xóa sau 7 ngày)

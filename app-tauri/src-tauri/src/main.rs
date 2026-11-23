@@ -1,4 +1,4 @@
-// FlowType — Tauri shell (port of app/electron/main.cjs).
+// FlowType — Tauri shell (port of electron/main.cjs, branch electron).
 //
 // The renderer (shared with the Electron build) talks to us through ONE command
 // `ipc(channel, args)` with the same channel names as the Electron preload, and
@@ -36,8 +36,8 @@ const APP_TITLE: &str = "FlowType by bsquochoainew";
 const QUICK_MAX_CHARS: usize = 20_000;
 const DEFAULTS: &str = include_str!("../defaults.json");
 const LANGS: &str = include_str!("../langs.json");
-const TRAY_PNG: &[u8] = include_bytes!("../../../app/electron/assets/tray.png");
-const TRAY_REC_PNG: &[u8] = include_bytes!("../../../app/electron/assets/tray-rec.png");
+const TRAY_PNG: &[u8] = include_bytes!("../icons/tray.png");
+const TRAY_REC_PNG: &[u8] = include_bytes!("../icons/tray-rec.png");
 const OVERLAY_W: f64 = 520.0;
 const OVERLAY_H: f64 = 134.0;
 const DEFAULT_MODEL: &str = "gemini-3.5-transcribe-live";
@@ -630,8 +630,6 @@ fn import_env(c: &mut Core) -> Option<String> {
     }
     if let Ok(cwd) = std::env::current_dir() {
         cands.push(cwd.join(".env"));
-        cands.push(cwd.join("..").join("app").join(".env"));
-        cands.push(cwd.join("..").join("..").join("app").join(".env"));
     }
     for f in cands {
         let Ok(text) = fs::read_to_string(&f) else { continue };

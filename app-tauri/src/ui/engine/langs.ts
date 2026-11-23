@@ -2,8 +2,8 @@
 // `prompt` is the name given to the model (English names are the most reliable
 // across Gemini and Gemma); `label` is what the user sees.
 
-// Shared with the main process (tray menu) → data lives in electron/langs.json.
-import LANG_DATA from "../../electron/langs.json";
+// Shared with the main process (tray menu) → data lives in src-tauri/langs.json.
+import LANG_DATA from "../../../src-tauri/langs.json";
 
 export interface Lang {
   code: string;

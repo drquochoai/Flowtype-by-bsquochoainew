@@ -1,0 +1,88 @@
+# Tạo bản phát hành (GitHub Release) tự động.
+#
+# Cách dùng: tăng "version" trong app-tauri/package.json, app-tauri/src-tauri/tauri.conf.json
+# và app-tauri/src-tauri/Cargo.toml, commit, rồi đẩy tag cùng số phiên bản:
+#     git tag v0.6.1
+#     git push origin v0.6.1
+# GitHub sẽ build trên máy Windows của GitHub và đăng 2 file lên trang Releases:
+#   - FlowType-Setup-<version>.exe     (bộ cài, khuyên dùng)
+#   - FlowType-Portable-<version>.exe  (một file, không cần cài)
+# Cũng có thể bấm chạy tay ở tab Actions → "Release" → "Run workflow" (chỉ build, tải file ở mục Artifacts).
+
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+        working-directory: app-tauri
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app-tauri/package-lock.json
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: app-tauri/src-tauri
+
+      - name: Read version
+        id: ver
+        run: |
+          v=$(node -p "require('./package.json').version")
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          if [[ "$GITHUB_REF_TYPE" == "tag" && "$GITHUB_REF_NAME" != "v$v" ]]; then
+            echo "::error::Tag $GITHUB_REF_NAME khác version trong package.json ($v)"; exit 1
+          fi
+
+      - run: npm ci
+
+      - run: npx tsc --noEmit
+
+      - name: Build exe + NSIS installer
+        run: npx tauri build
+
+      - name: Collect files
+        run: |
+          v=${{ steps.ver.outputs.version }}
+          mkdir -p out
+          cp src-tauri/target/release/flowtype.exe "out/FlowType-Portable-$v.exe"
+          cp src-tauri/target/release/bundle/nsis/*-setup.exe "out/FlowType-Setup-$v.exe"
+          ls -la out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FlowType-${{ steps.ver.outputs.version }}
+          path: app-tauri/out/*.exe
+
+      - name: Publish GitHub Release
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          name: FlowType ${{ steps.ver.outputs.version }}
+          files: app-tauri/out/*.exe
+          body: |
+            ## Tải về (Windows 10/11, 64-bit)
+            | File | Dành cho |
+            |---|---|
+            | **FlowType-Setup-${{ steps.ver.outputs.version }}.exe** | **Khuyên dùng.** Bộ cài: bấm đúp → cài xong có biểu tượng ở menu Start. |
+            | FlowType-Portable-${{ steps.ver.outputs.version }}.exe | Một file chạy luôn, không cần cài (chép vào USB cũng được). |
+
+            Windows có thể hiện "Windows protected your PC" vì app chưa ký số → bấm **More info** → **Run anyway**.
+
+            Hướng dẫn đầy đủ: xem [README](https://github.com/${{ github.repository }}#readme).

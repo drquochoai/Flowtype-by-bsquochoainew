@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.6.0",
   "type": "module",
-  "description": "FlowType by bsquochoainew — bản Tauri (Rust + WebView2), dùng chung giao diện với ../app",
+  "description": "FlowType by bsquochoainew — ứng dụng đọc chính tả cho Windows (Tauri 2 + Rust + WebView2)",
   "//": {
     "help": "In bảng này.",
     "dev": "Chạy thử khi đang sửa code: Vite + Rust bản debug, sửa giao diện là tự tải lại. Không tạo file nào để phát hành.",
@@ -29,6 +29,8 @@
     "vite:build": "vite build"
   },
   "devDependencies": {
+    "@google/genai": "^1.0.0",
+    "@shoelace-style/shoelace": "^2.20.1",
     "@tauri-apps/api": "^2",
     "@tauri-apps/cli": "^2",
     "typescript": "^5.5.4",

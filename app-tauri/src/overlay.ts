@@ -1,2 +1,2 @@
 import "./bridge";
-import "../../app/src/overlay/overlay";
+import "./ui/overlay/overlay";

@@ -1,4 +1,4 @@
-// FFmpeg + media files (port of app/electron/ffmpeg.cjs and the media:* handlers).
+// FFmpeg + media files (port of electron/ffmpeg.cjs (branch electron) and the media:* handlers).
 // ffmpeg.exe is not bundled: custom path → app copy (%APPDATA%\…\bin) → PATH, or
 // downloaded on request (gyan.dev essentials build, via Windows' curl.exe + tar.exe).
 
