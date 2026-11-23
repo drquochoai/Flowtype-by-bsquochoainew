@@ -38,6 +38,7 @@
     "zh-Hans"
   ],
   "menuHotkey": "Shift+Alt+Space",
+  "quickEditHotkey": "Ctrl+Alt+E",
   "micWarm": "smart",
   "micWarmSec": 120,
   "overlayPos": "bottom-center",

@@ -214,6 +214,16 @@ function mount(): void {
           <p class="muted small">Ngôn ngữ trong menu: chọn ở <b>Biên tập AI → Ngôn ngữ trong menu chọn nhanh</b>. Menu khay hệ thống (chuột phải biểu tượng FlowType) cũng có mục <b>Đầu ra</b>.</p>
         </div>
 
+        <div class="card" id="quick-card" hidden>
+          <div class="card-title">Biên tập nhanh đoạn đã sao chép</div>
+          <p class="muted small">Nói xong nhiều câu rồi mới muốn biên tập một lần? Bôi đen đoạn văn, nhấn <kbd>Ctrl</kbd> + <kbd>C</kbd>, rồi bấm phím dưới đây: FlowType biên tập AI đoạn trong clipboard (theo cài đặt <b>Biên tập AI</b> + ngôn ngữ đầu ra hiện tại) và dán đè vào chỗ đang bôi đen. Bản đã biên tập ở lại trong clipboard; <kbd>Esc</kbd> để hủy. Chạy được cả khi Biên tập AI cho đọc chính tả đang tắt.</p>
+          <div class="field">
+            <label>Phím biên tập nhanh <span class="muted small">· để trống = tắt</span></label>
+            <sl-input data-cfg="quickEditHotkey" id="quick-hk" spellcheck="false" placeholder="vd. Ctrl+Alt+E"></sl-input>
+            <small class="small" id="quick-hk-err"></small>
+          </div>
+        </div>
+
         <div class="card">
           <div class="card-title">Cách kích hoạt</div>
           ${choiceCards("mode", [
@@ -660,6 +670,52 @@ async function onResult(r: DictationResult): Promise<void> {
   }
 }
 
+/**
+ * "Quick edit" hotkey (Tauri): the main process read the clipboard; AI-edit it with
+ * the current AI-edit settings and hand it back to be pasted over the selection.
+ * Runs even when AI edit for dictation is off. Esc / "raw" / "dismiss" = change nothing.
+ */
+async function quickEdit(text: string): Promise<void> {
+  const src = text.trim();
+  if (!src || polishAbort) {
+    await bridge?.insert({ origin: "hotkey", quick: true, text: "", cancelled: true });
+    return;
+  }
+  log.info("polish", "Biên tập nhanh clipboard", { chars: src.length });
+  const tp = performance.now();
+  let pol: PolishResult | null = null;
+  for (let round = 1; ; round++) {
+    const out = await runPolish(src, "hotkey");
+    if (!(out instanceof Error)) {
+      pol = out;
+      break;
+    }
+    const choice = await askPolishFailure(out.message, src, "hotkey");
+    log.info("polish", "Biên tập nhanh lỗi → người dùng chọn", { choice, round });
+    if (choice !== "retry") break;
+  }
+  const polishMetric = pol
+    ? { ok: true, ms: pol.ms, model: pol.model, attempts: pol.attempts }
+    : { ok: false, ms: Math.round(performance.now() - tp), model: cfg().polishModel };
+  if (!pol) {
+    // skipped or failed: the clipboard still holds the original
+    await bridge?.insert({ origin: "hotkey", quick: true, text: "", cancelled: true, metrics: { polish: polishMetric } });
+    return;
+  }
+  const out = render(pol.text, cfg().polishFormat, !!findLang(cfg().polishLang)?.rtl);
+  history.unshift({ text: out.text, raw: src, html: out.html, at: new Date(), polishMs: pol.ms });
+  history.length = Math.min(history.length, 30);
+  renderHistory();
+  if (cfg().sound) cue(660);
+  const res = await bridge?.insert({ origin: "hotkey", quick: true, text: out.text, html: out.html, metrics: { polish: polishMetric } });
+  if (res?.status === "self") {
+    showTranscript(out.text);
+    showPolishNote(src, pol);
+    await copy(out.text, out.html);
+    showBanner("info", "✨ Đã biên tập đoạn trong clipboard và sao chép lại — nhấn Ctrl+V để dán.");
+  }
+}
+
 /** AI rewrite. Returns the result, null when the user skipped it (Esc → original), or the Error. */
 async function runPolish(text: string, origin: string): Promise<PolishResult | Error | null> {
   const ctl = new AbortController();
@@ -927,6 +983,18 @@ function applyConfig(p: PublicConfig): void {
   const menuErr = $("#menu-hk-err");
   menuErr.textContent = p.menuHotkeyError ? `⚠ ${p.menuHotkeyError}` : c.menuHotkey ? `✓ Bấm ${c.menuHotkey} ở bất kỳ đâu để mở menu.` : "Đã tắt.";
   menuErr.className = `small ${p.menuHotkeyError ? "hk-err" : "muted"}`;
+  // quick edit of the clipboard: only builds whose main process knows the setting (Tauri)
+  const hasQuick = typeof c.quickEditHotkey === "string";
+  $("#quick-card").hidden = !hasQuick;
+  if (hasQuick) {
+    const qErr = $("#quick-hk-err");
+    qErr.textContent = p.quickEditHotkeyError
+      ? `⚠ ${p.quickEditHotkeyError}`
+      : c.quickEditHotkey
+        ? `✓ Ctrl+C đoạn văn, rồi bấm ${c.quickEditHotkey} ở bất kỳ đâu.`
+        : "Đã tắt.";
+    qErr.className = `small ${p.quickEditHotkeyError ? "hk-err" : "muted"}`;
+  }
 
   // Overlay / warm-mic controls.
   $("#warm-sec-field").hidden = c.micWarm !== "smart";
@@ -1424,6 +1492,7 @@ function wire(): void {
   });
   bridge!.on("engine:cancel", () => engine.cancel());
   bridge!.on("polish:skip", () => polishAbort?.abort());
+  bridge!.on("quickedit:start", (d: { text?: string }) => void quickEdit(String(d?.text ?? "")));
   bridge!.on("hotkey:status", renderHotkeyStatus);
   bridge!.on("config:changed", async (p: PublicConfig) => {
     if (p.hasKey !== pub?.hasKey) apiKey = await bridge!.getApiKey();

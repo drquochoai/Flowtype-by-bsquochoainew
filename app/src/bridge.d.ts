@@ -38,6 +38,8 @@ export interface AppConfig {
   quickLangs: string[];
   /** opens the output-mode quick menu; "" = off */
   menuHotkey: string;
+  /** AI-edits the clipboard text and pastes it; "" = off. Only the Tauri build has it. */
+  quickEditHotkey?: string;
   micWarm: "off" | "smart" | "always";
   micWarmSec: number;
   overlayPos: "bottom-center" | "bottom-left" | "bottom-right" | "top-center" | "top-left" | "top-right" | "custom";
@@ -142,6 +144,8 @@ export interface PublicConfig {
   hotkeyStatus: HotkeyStatus;
   /** why the quick-menu hotkey could not be registered ("" = fine) */
   menuHotkeyError: string;
+  /** why the quick-edit hotkey could not be registered ("" = fine; Tauri only) */
+  quickEditHotkeyError?: string;
   /** number of settings restored at start after an old FlowType build overwrote config.json */
   configRecovered: number;
   appName: string;
