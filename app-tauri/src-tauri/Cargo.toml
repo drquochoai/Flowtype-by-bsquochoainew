@@ -1,6 +1,6 @@
 [package]
 name = "flowtype"
-version = "0.6.0"
+version = "0.7.0"
 description = "FlowType by bsquochoainew (Tauri)"
 authors = ["bsquochoainew"]
 edition = "2021"

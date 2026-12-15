@@ -540,3 +540,111 @@ table.keys sl-input.key-label:hover::part(base), table.keys sl-input.key-label:f
 .chain .c-btn:hover:not(:disabled) { border-color: var(--accent); }
 .chain .c-btn:disabled { opacity: 0.35; cursor: default; }
 .warn-text { color: var(--warn); }
+
+/* =====================================================================
+   v0.7 — compact settings: ⓘ tips, basic / advanced, hotkey chips
+   ===================================================================== */
+/* basic mode hides everything marked data-adv */
+body:not(.adv-on) [data-adv] { display: none !important; }
+.adv-tag {
+  font-size: 10.5px; font-weight: 600; color: var(--ai); border: 1px solid #3a2d55; border-radius: 999px;
+  padding: 1px 7px; margin-left: 6px; letter-spacing: .02em;
+}
+.top-tools { display: flex; align-items: center; gap: 14px; }
+.adv-wrap { display: inline-flex; align-items: center; gap: 2px; }
+.adv-wrap sl-switch::part(label) { font-size: 12.5px; color: var(--muted); }
+
+/* the ⓘ icon */
+.tip {
+  display: inline-grid; place-items: center; flex: none; width: 17px; height: 17px; margin: 0 0 0 6px; padding: 0;
+  border-radius: 50%; border: 1px solid #3a4b60; background: transparent; color: var(--muted);
+  font: italic 700 11px/1 Georgia, "Times New Roman", serif; cursor: help; vertical-align: 1px;
+  transition: color 100ms, border-color 100ms, background 100ms;
+}
+.tip:hover, .tip.open, .tip:focus-visible { color: #04101d; background: var(--accent); border-color: var(--accent); outline: none; }
+.tip > template { display: none; }
+
+/* the popover (one for the whole app) */
+.tip-pop {
+  position: fixed; z-index: 10000; max-width: 360px; padding: 10px 13px; border-radius: 10px;
+  background: #1d2632; border: 1px solid #34465b; color: var(--text); box-shadow: 0 10px 30px rgba(0, 0, 0, .45);
+  font-size: 12.5px; line-height: 1.55; text-align: left; font-weight: 400; white-space: normal;
+}
+.tip-pop.pinned { border-color: var(--accent); }
+.tip-pop p { margin: 0 0 6px; }
+.tip-pop ul { margin: 4px 0; padding-left: 18px; }
+.tip-pop li + li { margin-top: 2px; }
+.tip-pop dl { margin: 2px 0; }
+.tip-pop dt + dd + dt { margin-top: 7px; }
+.tip-pop dt { font-weight: 650; color: #fff; }
+.tip-pop dd { margin: 1px 0 0; color: #c3cfdb; }
+.tip-pop .tip-foot { margin: 8px 0 0; padding-top: 6px; border-top: 1px solid #34465b; color: var(--muted); }
+.tip-pop kbd { font-size: 11.5px; }
+.tip-pop code { font-size: 11.5px; }
+
+/* titles / labels / switch rows carry the icon inline */
+.card-title { display: flex; align-items: center; flex-wrap: wrap; gap: 0; }
+.field label { display: flex; align-items: center; flex-wrap: wrap; }
+.sw-text { flex-direction: row; align-items: center; }
+.sw-list.first { margin-top: 0; }
+.sw-row { padding: 7px 0; }
+.quick { gap: 0 18px; }
+.field { margin-top: 14px; }
+
+/* hotkey page: active combos as chips */
+.hk-active, .hk-sugg { display: flex; flex-wrap: wrap; gap: 8px; }
+.hk-sugg { margin-bottom: 10px; }
+.hk-chip {
+  display: inline-flex; align-items: center; border-radius: 10px; background: var(--panel-2);
+  border: 1px solid var(--border); overflow: hidden;
+}
+.hk-chip.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px rgba(77, 163, 255, .3); }
+.hk-chip .chip-main {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; background: none; border: none;
+  color: var(--text); font: inherit; cursor: pointer;
+}
+.hk-chip.on .chip-main { cursor: default; font-size: 15px; }
+.hk-chip.on .chip-main kbd { font-size: 14px; padding: 2px 9px; }
+.hk-chip:not(.on):hover { border-color: var(--accent); }
+.hk-chip .plus { color: var(--accent); font-weight: 700; }
+.hk-chip .chip-x {
+  align-self: stretch; padding: 0 9px; background: none; border: none; border-left: 1px solid var(--border);
+  color: var(--muted); cursor: pointer; font: inherit;
+}
+.hk-chip .chip-x:hover { color: var(--bad); background: rgba(255, 93, 93, .08); }
+.hk-chip .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none; }
+.hk-chip .dot.ok { background: var(--good); }
+.hk-chip .dot.warn { background: var(--warn); }
+.hk-chip .dot.bad { background: var(--bad); }
+#hk-status-2 { margin: 8px 0 0; }
+.hk-err:empty { display: none; }
+.hk-add { align-items: center; gap: 6px; }
+
+sl-details.more { margin-top: 14px; }
+sl-details.more::part(base) { background: transparent; border: 1px dashed var(--border); }
+sl-details.more::part(header) { padding: 8px 12px; }
+sl-details.more::part(summary) { font-size: 13px; color: var(--accent); }
+sl-details.more::part(content) { padding: 4px 12px 12px; }
+
+/* secondary hotkeys: name · keys · buttons on one line */
+.kv-list { display: grid; gap: 2px; }
+.kv-row { display: flex; align-items: center; gap: 10px; padding: 6px 0; }
+.kv-row + .hk-err + .kv-row { border-top: 1px solid var(--border); }
+.kv-name { flex: 1; min-width: 0; display: inline-flex; align-items: center; }
+.kv-keys { white-space: nowrap; }
+
+/* media page */
+.pane-lead { margin: 0 0 10px; display: flex; align-items: center; color: var(--muted); font-size: 13px; }
+.drop > div:nth-child(2) b { vertical-align: middle; }
+
+/* key manager */
+.key-note { display: flex; align-items: center; }
+
+/* performance: per-dictation table */
+.tbl-wrap { overflow-x: auto; }
+table.recent { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+table.recent th { text-align: left; color: var(--muted); font-weight: 500; font-size: 11.5px; padding: 5px 6px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+table.recent td { padding: 5px 6px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+table.recent td.num, table.recent th:nth-child(n+2):nth-child(-n+8) { text-align: right; }
+table.recent tr:last-child td { border-bottom: none; }
+.stats > div[data-adv] { border-style: dashed; }

@@ -104,3 +104,132 @@ export function button(label: string, opts: { variant?: "primary" | "default" | 
 export function setDisabled(el: Element, on: boolean): void {
   (el as unknown as { disabled: boolean }).disabled = on;
 }
+
+// ---------------------------------------------------------------- info tips (ⓘ)
+// Every explanation lives behind a small ⓘ icon instead of text under the
+// control. Desktop (mouse): hover to read, click to pin. Touch: tap to open,
+// tap elsewhere to close. Keyboard: focus shows it, Esc closes. Content is
+// HTML (lists, bold, kbd) kept in an inert <template> next to the icon.
+
+/** Markup for an ⓘ icon that explains something. `html` is trusted app markup. */
+export function tip(html: string, label = "Giải thích"): string {
+  return `<button type="button" class="tip" aria-label="${escAttr(label)}" tabindex="0">i<template>${html}</template></button>`;
+}
+
+/** Tip content explaining each choice of a select / radio group (pass it to tip()). */
+export function tipOptions(intro: string, items: { title: string; hint: string }[], outro = ""): string {
+  return `${intro ? `<p>${intro}</p>` : ""}<dl>${items.map((i) => `<dt>${i.title}</dt><dd>${i.hint}</dd>`).join("")}</dl>${outro ? `<p class="tip-foot">${outro}</p>` : ""}`;
+}
+
+let tipsInstalled = false;
+export function installTips(): void {
+  if (tipsInstalled) return;
+  tipsInstalled = true;
+  const pop = document.createElement("div");
+  pop.className = "tip-pop";
+  pop.setAttribute("role", "tooltip");
+  pop.hidden = true;
+  document.body.appendChild(pop);
+  const canHover = () => matchMedia("(hover: hover) and (pointer: fine)").matches;
+  let owner: HTMLElement | null = null;
+  let pinned = false;
+  let showT = 0;
+  let hideT = 0;
+
+  const place = (el: HTMLElement) => {
+    const r = el.getBoundingClientRect();
+    const vw = innerWidth;
+    const vh = innerHeight;
+    pop.style.maxWidth = `${Math.min(360, vw - 16)}px`;
+    pop.style.left = "0px";
+    pop.style.top = "0px";
+    const w = pop.offsetWidth;
+    const h = pop.offsetHeight;
+    let left = r.left + r.width / 2 - w / 2;
+    left = Math.max(8, Math.min(vw - w - 8, left));
+    let top = r.bottom + 8;
+    if (top + h > vh - 8 && r.top - h - 8 > 8) top = r.top - h - 8;
+    pop.style.left = `${Math.round(left)}px`;
+    pop.style.top = `${Math.round(Math.max(8, top))}px`;
+  };
+  const show = (el: HTMLElement, pin: boolean) => {
+    clearTimeout(hideT);
+    const tpl = el.querySelector("template");
+    if (!tpl) return;
+    if (owner !== el) {
+      owner?.classList.remove("open");
+      pop.replaceChildren(tpl.content.cloneNode(true));
+      owner = el;
+    }
+    pinned = pin || pinned;
+    el.classList.add("open");
+    el.setAttribute("aria-expanded", "true");
+    pop.hidden = false;
+    pop.classList.toggle("pinned", pinned);
+    place(el);
+  };
+  const hide = () => {
+    clearTimeout(showT);
+    owner?.classList.remove("open");
+    owner?.setAttribute("aria-expanded", "false");
+    owner = null;
+    pinned = false;
+    pop.hidden = true;
+  };
+  const tipOf = (t: EventTarget | null) => (t instanceof Element ? t.closest<HTMLElement>(".tip") : null);
+
+  document.addEventListener(
+    "click",
+    (e) => {
+      const el = tipOf(e.target);
+      if (el) {
+        // never let the click reach a label / switch row / radio around the icon
+        e.preventDefault();
+        e.stopPropagation();
+        if (owner === el && (pinned || !canHover())) hide();
+        else show(el, true);
+        return;
+      }
+      if (owner && !pop.contains(e.target as Node)) hide();
+    },
+    true,
+  );
+  document.addEventListener("mouseover", (e) => {
+    if (!canHover()) return;
+    const el = tipOf(e.target);
+    if (el) {
+      clearTimeout(hideT);
+      if (owner !== el && !pinned) {
+        clearTimeout(showT);
+        showT = window.setTimeout(() => show(el, false), 120);
+      }
+    } else if (pop.contains(e.target as Node)) clearTimeout(hideT);
+  });
+  document.addEventListener("mouseout", (e) => {
+    if (!canHover() || pinned) return;
+    const from = tipOf(e.target) ?? (pop.contains(e.target as Node) ? pop : null);
+    if (!from) return;
+    const to = e.relatedTarget as Node | null;
+    if (to && (pop.contains(to) || (owner && owner.contains(to)))) return;
+    clearTimeout(showT);
+    hideT = window.setTimeout(hide, 220);
+  });
+  document.addEventListener("focusin", (e) => {
+    const el = tipOf(e.target);
+    if (el && !pinned && e.target instanceof HTMLElement && e.target.matches(":focus-visible")) show(el, false);
+  });
+  document.addEventListener("focusout", (e) => {
+    if (tipOf(e.target) && !pinned) hide();
+  });
+  document.addEventListener(
+    "keydown",
+    (e) => {
+      if (e.key === "Escape" && owner) {
+        e.stopPropagation();
+        hide();
+      }
+    },
+    true,
+  );
+  for (const ev of ["resize", "scroll"]) window.addEventListener(ev, () => owner && !pop.hidden && place(owner), true);
+}

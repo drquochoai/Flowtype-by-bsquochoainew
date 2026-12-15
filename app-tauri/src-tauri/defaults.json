@@ -3,7 +3,7 @@
     "Ctrl+Space"
   ],
   "hotkeysCustom": [],
-  "mode": "hold",
+  "mode": "toggle",
   "autoPaste": true,
   "trailingSpace": true,
   "silenceFilter": true,

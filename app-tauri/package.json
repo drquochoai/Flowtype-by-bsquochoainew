@@ -1,7 +1,7 @@
 {
   "name": "flowtype-tauri",
   "private": true,
-  "version": "0.6.0",
+  "version": "0.7.0",
   "type": "module",
   "description": "FlowType by bsquochoainew — ứng dụng đọc chính tả cho Windows (Tauri 2 + Rust + WebView2)",
   "//": {

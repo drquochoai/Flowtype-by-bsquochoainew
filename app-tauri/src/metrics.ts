@@ -56,6 +56,27 @@ function summarize(recs) {
     errors: countBy(dict, (r) => r.error && String(r.error).slice(0, 90)),
     appErrors: recs.filter((r) => r.kind === "app-error").length,
     appStarts: recs.filter((r) => r.kind === "app-start").length,
+    // real-use numbers for the Performance page
+    speakMs: sumCap,
+    wpm: sumCap > 5000 ? Math.round(real.reduce((a, r) => a + (r.words || 0), 0) / (sumCap / 60000)) : null,
+    // what the user actually waits for after finishing: release → text inserted
+    wait: stat(real.filter((r) => r.finalizeMs).map((r) => (r.finalizeMs || 0) + (r.polish?.ms || 0) + (r.pasteMs || 0))),
+    recent: dict
+      .slice(-15)
+      .reverse()
+      .map((r) => ({
+        at: r.at,
+        outcome: r.outcome,
+        words: r.words || 0,
+        capturedMs: r.capturedMs,
+        keyToMicMs: r.keyToMicMs,
+        micWarm: !!r.micWarm,
+        connectMs: r.connectMs,
+        finalizeMs: r.finalizeMs,
+        polishMs: r.polish ? (r.polish.ok ? r.polish.ms : -1) : null,
+        pasteMs: r.pasteMs,
+        error: r.error || null,
+      })),
   };
 }
 

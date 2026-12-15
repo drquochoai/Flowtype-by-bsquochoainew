@@ -8,7 +8,7 @@ import type { AppConfig, FfmpegInfo, FlowtypeBridge, MediaInfo } from "../bridge
 import { analyze, planPieces, FileJob, LiveFileJob, RATE, LIVE_TOK_PER_SEC, type Analysis, type PcmSource } from "../engine/media";
 import { toSubtitleCues, toSrt, toVtt, toText, translateCues, wrapLines, clock, type Cue } from "../engine/subtitles";
 import { LANGS, findLang } from "../engine/langs";
-import { onChange, onInput, setDisabled } from "./ui";
+import { onChange, onInput, setDisabled, tip } from "./ui";
 import { keyPool, QuotaError } from "../engine/keypool";
 import { log } from "../engine/log";
 
@@ -63,7 +63,7 @@ export function mediaPageHtml(): string {
     <div class="card">
       <div class="drop" id="mf-drop">
         <div class="drop-icon">🎞</div>
-        <div><b>Kéo thả file âm thanh hoặc video vào đây</b><br><span class="muted small">mp3, m4a, aac, wav, flac, ogg, opus, wma, amr · mp4, mkv, mov, webm, avi… — dài bao nhiêu cũng được</span></div>
+        <div><b>Kéo thả file âm thanh hoặc video vào đây</b>${tip("Nhận mp3, m4a, aac, wav, flac, ogg, opus, wma, amr · mp4, mkv, mov, webm, avi… — dài bao nhiêu cũng được.<br>Cần FFmpeg để đọc file (ứng dụng tự tải nếu máy chưa có, ~100 MB, không đóng gói kèm để giữ app nhỏ).")}</div>
         <sl-button id="mf-pick" variant="primary">📂 Chọn file…</sl-button>
       </div>
       <div id="mf-info" class="mf-info" hidden></div>
@@ -76,22 +76,19 @@ export function mediaPageHtml(): string {
 
     <div class="card">
       <sl-tab-group id="mf-tabs" class="mf-tabs">
-        <sl-tab slot="nav" panel="live"><span class="tab-t"><b>① Gửi dần</b><small>Phiên âm trực tiếp · Gemini Live</small></span></sl-tab>
-        <sl-tab slot="nav" panel="file"><span class="tab-t"><b>② Gửi cả file</b><small>Phân tích bằng AI · Flash / Flash-Lite</small></span></sl-tab>
-        <sl-tab slot="nav" panel="srt"><span class="tab-t"><b>③ Video → Phụ đề SRT</b><small>Tạo phụ đề + dịch</small></span></sl-tab>
+        <sl-tab slot="nav" panel="file"><span class="tab-t"><b>📝 Ra văn bản</b><small>Có người nói, mốc giờ</small></span></sl-tab>
+        <sl-tab slot="nav" panel="srt"><span class="tab-t"><b>🎬 Ra phụ đề</b><small>SRT, có thể dịch</small></span></sl-tab>
+        <sl-tab slot="nav" panel="live" data-adv><span class="tab-t"><b>⚡ Gửi dần</b><small>Gemini Live</small></span></sl-tab>
 
         <sl-tab-panel name="live">
-          <h3>① Gửi dần — Phiên âm trực tiếp (Gemini Live)</h3>
-          <p class="muted small">Dùng đúng model phiên âm của tính năng đọc chính tả. Ứng dụng tự tách các câu nói, gửi nhanh hơn thời gian thực (~5–8×) nhưng
-            <b>chỉ dùng tối đa phần trăm hạn mức bên dưới</b> (mỗi key: 20 000 token/phút) — phần còn lại để bạn <b>vẫn đọc chính tả bình thường</b>; khi bạn đang đọc, việc xử lý file tự tạm dừng.
-            Không phân biệt người nói; mốc thời gian theo từng câu.</p>
+          <p class="pane-lead">Phiên âm bằng model đọc chính tả (Gemini Live)${tip("Dùng đúng model phiên âm của tính năng đọc chính tả. Ứng dụng tự tách các câu nói, gửi nhanh hơn thời gian thực (~5–8×) nhưng <b>chỉ dùng tối đa phần trăm hạn mức</b> bạn chọn (mỗi key: 20 000 token/phút) — phần còn lại để bạn <b>vẫn đọc chính tả bình thường</b>. Khi bạn đang đọc, việc xử lý file tự tạm dừng.<br>Không phân biệt người nói; mốc thời gian theo từng câu.")}</p>
           <div class="grid2">
             <div class="field">
-              <label>Hạn mức tối đa cho file: <b id="mf-share-v"></b> <span class="muted small">(phần còn lại dành cho đọc chính tả)</span></label>
+              <label>Hạn mức tối đa cho file: <b id="mf-share-v"></b>${tip("Phần trăm hạn mức Gemini Live dành cho việc xử lý file. Phần còn lại dành cho đọc chính tả.")}</label>
               <sl-range min="10" max="90" step="5" data-cfg="mediaShare" data-type="number" id="mf-share"></sl-range>
             </div>
             <div class="field">
-              <label>Số phiên song song</label>
+              <label>Số phiên song song${tip("Nhiều phiên = nhanh hơn nhưng cần nhiều key. 2 phiên là hợp lý với 1–2 key.")}</label>
               <sl-select data-cfg="mediaWorkers" data-type="number" hoist>
                 <sl-option value="1">1 phiên</sl-option><sl-option value="2">2 phiên (khuyên dùng)</sl-option><sl-option value="3">3 phiên</sl-option><sl-option value="4">4 phiên (cần nhiều key)</sl-option>
               </sl-select>
@@ -100,41 +97,40 @@ export function mediaPageHtml(): string {
         </sl-tab-panel>
 
         <sl-tab-panel name="file">
-          <h3>② Gửi cả file — Phân tích bằng AI (Gemini Flash / Flash-Lite)</h3>
-          <p class="muted small">Cắt file thành từng đoạn dài (tại chỗ im lặng), mỗi đoạn gửi trọn vẹn trong 1 yêu cầu. Nhanh nhất, có <b>mốc thời gian</b> và <b>phân biệt người nói</b>.
-            Không dùng hạn mức của model phiên âm trực tiếp → không ảnh hưởng việc đọc chính tả. Khi model chính hết lượt, tự chuyển key rồi chuyển model dự phòng.</p>
+          <p class="pane-lead">Chuyển cả file thành văn bản${tip("Cắt file thành từng đoạn dài (tại chỗ im lặng), mỗi đoạn gửi trọn vẹn cho Gemini Flash / Flash-Lite. Nhanh nhất, có <b>mốc thời gian</b> và <b>phân biệt người nói</b>.<br>Không dùng hạn mức của đọc chính tả. Model chính hết lượt → tự chuyển key rồi chuyển model dự phòng.")}</p>
           <div class="grid2">
+            <div class="field sw-field">
+              <sl-switch data-cfg="mediaSpeakers">Phân biệt người nói</sl-switch>${tip("Ghi rõ Người 1, Người 2… trước mỗi câu. Hợp với cuộc họp, phỏng vấn.")}
+            </div>
+          </div>
+          <div class="grid2" data-adv>
             <div class="field">
-              <label>Model chính</label>
+              <label>Model chính${tip("Flash-Lite: nhanh, 500 yêu cầu/ngày mỗi key (khuyên dùng). Flash: chính xác hơn nhưng chỉ 20 yêu cầu/ngày.")}</label>
               ${modelPicker("mf-model", FILE_MODELS)}
             </div>
             <div class="field">
-              <label>Model dự phòng <span class="muted small">(theo thứ tự, cách nhau dấu phẩy)</span></label>
+              <label>Model dự phòng${tip("Dùng lần lượt khi model chính hết lượt hoặc lỗi. Cách nhau bằng dấu phẩy.")}</label>
               <sl-input id="mf-fallback" spellcheck="false"></sl-input>
             </div>
             <div class="field">
-              <label>Độ dài mỗi đoạn gửi (phút)</label>
+              <label>Độ dài mỗi đoạn (phút)${tip("File được cắt thành các đoạn dài khoảng này (tại chỗ im lặng). Đoạn ngắn = ít lỗi hơn nhưng tốn nhiều lượt yêu cầu hơn.")}</label>
               <sl-input type="number" min="2" max="40" data-cfg="mediaChunkMin" data-type="number" class="num-input"></sl-input>
-            </div>
-            <div class="field sw-field">
-              <sl-switch data-cfg="mediaSpeakers">Phân biệt người nói (Người 1, Người 2…)</sl-switch>
             </div>
           </div>
         </sl-tab-panel>
 
         <sl-tab-panel name="srt">
-          <h3>③ Video → Phụ đề SRT (+ dịch)</h3>
-          <p class="muted small">Tạo file <b>.srt</b> nhập thẳng vào Premiere, CapCut, DaVinci Resolve, VLC, YouTube… (tối đa 2 dòng, ≤ 7 giây mỗi câu). Có thể dịch phụ đề sang ngôn ngữ khác, giữ nguyên thời gian.</p>
-          <div class="grid2">
+          <p class="pane-lead">Tạo phụ đề cho video${tip("Tạo file <b>.srt</b> nhập thẳng vào Premiere, CapCut, DaVinci Resolve, VLC, YouTube… (tối đa 2 dòng, ≤ 7 giây mỗi câu). Có thể dịch phụ đề sang ngôn ngữ khác, giữ nguyên thời gian.")}</p>
+          <div class="grid2" data-adv>
             <div class="field">
-              <label>Cách phiên âm</label>
+              <label>Cách phiên âm${tip("<dl><dt>Gửi cả file (khuyên dùng)</dt><dd>Mốc thời gian chuẩn, nhanh.</dd><dt>Gửi dần — Gemini Live</dt><dd>Dùng hạn mức đọc chính tả, chậm hơn.</dd></dl>")}</label>
               <sl-select id="sub-engine" value="file" hoist>
-                <sl-option value="file">② Gửi cả file — mốc thời gian chuẩn (khuyên dùng)</sl-option>
-                <sl-option value="live">① Gửi dần — Gemini Live</sl-option>
+                <sl-option value="file">Gửi cả file (khuyên dùng)</sl-option>
+                <sl-option value="live">Gửi dần — Gemini Live</sl-option>
               </sl-select>
             </div>
             <div class="field">
-              <label>Số ký tự tối đa mỗi dòng</label>
+              <label>Số ký tự tối đa mỗi dòng${tip("Dòng phụ đề dài hơn sẽ được ngắt. 42 là chuẩn phổ biến cho video ngang.")}</label>
               <sl-input type="number" min="20" max="80" data-cfg="subMaxChars" data-type="number" class="num-input"></sl-input>
             </div>
           </div>
@@ -145,12 +141,12 @@ export function mediaPageHtml(): string {
                 <label>Dịch sang</label>
                 <sl-select data-cfg="translateLang" hoist>${LANGS.map((l) => `<sl-option value="${l.code}">${esc(l.label)}</sl-option>`).join("")}</sl-select>
               </div>
-              <div class="field">
+              <div class="field" data-adv>
                 <label>Model dịch</label>
                 ${modelPicker("mf-tmodel", TRANSLATE_MODELS)}
               </div>
               <div class="field sw-field">
-                <sl-switch id="sub-bi">Song ngữ (dòng gốc + dòng dịch)</sl-switch>
+                <sl-switch id="sub-bi">Song ngữ</sl-switch>${tip("Mỗi câu phụ đề có 2 dòng: dòng gốc + dòng dịch.")}
               </div>
             </div>
           </div>
@@ -178,10 +174,10 @@ export function mediaPageHtml(): string {
         <span class="grow"></span>
         <sl-button id="mf-copy" size="small">📋 Sao chép</sl-button>
         <sl-button id="mf-polish" size="small" title="Biên tập lại văn bản bằng model ở trang Biên tập AI">✨ Biên tập AI</sl-button>
-        <sl-button size="small" data-save="txt">💾 .txt</sl-button>
-        <sl-button size="small" data-save="md">.md</sl-button>
-        <sl-button size="small" data-save="srt">.srt</sl-button>
-        <sl-button size="small" data-save="vtt">.vtt</sl-button>
+        <sl-button size="small" data-save="txt" title="Lưu văn bản cạnh file gốc">💾 .txt</sl-button>
+        <sl-button size="small" data-save="srt" title="Lưu phụ đề SubRip">.srt</sl-button>
+        <sl-button size="small" data-save="md" data-adv>.md</sl-button>
+        <sl-button size="small" data-save="vtt" data-adv>.vtt</sl-button>
       </div>
       <div id="mf-out" class="mf-out" tabindex="0"></div>
       <div class="muted small" id="mf-meta"></div>
@@ -295,6 +291,7 @@ export function initMediaPage(ctx: MediaCtx): { onShow(): void } {
   // ---------------------------------------------------------- tabs + estimate
   const tabs = q<HTMLElement & { show(name: string): void }>("#mf-tabs");
   function showTab(t: Tab, fromUser = false): void {
+    if (t === "live" && !document.body.classList.contains("adv-on")) t = "file"; // "Gửi dần" is an advanced tab
     tab = t;
     try {
       localStorage.setItem("flowtype.mediaTab", t);

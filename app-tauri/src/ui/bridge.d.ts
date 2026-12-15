@@ -111,6 +111,29 @@ export interface MetricsSummary {
   polishRuns: number;
   errors: Record<string, number>;
   appErrors: number;
+  /** total recorded speech (ms) */
+  speakMs: number;
+  /** words per minute of recorded speech */
+  wpm: number | null;
+  /** release → text inserted (finalize + AI edit + paste) */
+  wait: Stat | null;
+  /** newest first */
+  recent: RecentDictation[];
+}
+
+export interface RecentDictation {
+  at: string;
+  outcome: string;
+  words: number;
+  capturedMs?: number;
+  keyToMicMs?: number;
+  micWarm: boolean;
+  connectMs?: number;
+  finalizeMs?: number;
+  /** null = AI edit off, -1 = failed */
+  polishMs: number | null;
+  pasteMs?: number;
+  error: string | null;
 }
 
 export interface MetricsResponse {

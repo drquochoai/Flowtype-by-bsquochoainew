@@ -5,6 +5,7 @@
 import type { FlowtypeBridge, StoredKey } from "../bridge";
 import { keyPool, classify } from "../engine/keypool";
 import { log } from "../engine/log";
+import { tip } from "./ui";
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const hhmm = (t: number) => new Date(t).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
@@ -12,14 +13,13 @@ const hhmm = (t: number) => new Date(t).toLocaleTimeString("vi-VN", { hour: "2-d
 export function keysCardHtml(): string {
   return `
   <div class="card" id="keys-card">
-    <div class="card-title">API key AI Studio <span class="muted small" id="keys-sum"></span></div>
-    <p class="muted small">Thêm bao nhiêu key cũng được (tối đa 500). Khi một key hết hạn mức, ứng dụng <b>tự chuyển sang key kế tiếp</b>:
-      hết lượt/phút → nghỉ rồi dùng lại sau 1 phút; hết lượt/ngày → để dành tới khi Google đặt lại (0 h giờ Thái Bình Dương ≈ 14–15 h giờ Việt Nam);
-      key sai/bị thu hồi → tự tắt khỏi vòng quay.</p>
-    <sl-textarea id="keys-add" rows="3" resize="vertical" spellcheck="false" placeholder="Dán 1 hoặc nhiều key, mỗi dòng một key. Có thể đặt tên:  Tài khoản A: AIza… (hoặc AQ.…)"></sl-textarea>
+    <div class="card-title">API key AI Studio${tip(
+      "Lấy key miễn phí tại <b>aistudio.google.com/apikey</b> rồi dán vào ô bên dưới. Mỗi dòng một key; có thể đặt tên: <code>Tài khoản A: AIza…</code><br>Thêm bao nhiêu key cũng được (tối đa 500). Khi một key hết hạn mức, ứng dụng <b>tự chuyển sang key kế tiếp</b>:<ul><li>hết lượt/phút → nghỉ, dùng lại sau 1 phút</li><li>hết lượt/ngày → chờ Google đặt lại (≈ 14–15 h giờ Việt Nam)</li><li>key sai/bị thu hồi → tự tắt khỏi vòng quay</li></ul>Key được mã hóa bằng Windows DPAPI, không bao giờ ghi vào log.",
+    )} <span class="muted small" id="keys-sum"></span></div>
+    <sl-textarea id="keys-add" rows="2" resize="vertical" spellcheck="false" placeholder="Dán 1 hoặc nhiều key (AIza… hoặc AQ.…), mỗi dòng một key"></sl-textarea>
     <div class="row">
       <sl-button id="keys-add-btn" variant="primary">＋ Thêm key</sl-button>
-      <sl-button id="keys-check-all">✓ Kiểm tra tất cả</sl-button>
+      <sl-button id="keys-check-all" data-adv>✓ Kiểm tra tất cả</sl-button>
       <span class="muted small" id="keys-msg"></span>
     </div>
     <div class="keys-wrap">
@@ -29,9 +29,7 @@ export function keysCardHtml(): string {
       </table>
     </div>
     <p class="muted small" id="key-hint"></p>
-    <p class="muted small">⚠ Hạn mức của Google tính <b>theo dự án (project)</b>, không theo key: nhiều key tạo trong cùng một project dùng chung một hạn mức — muốn cộng dồn, mỗi key phải thuộc một project riêng.
-      Dùng nhiều tài khoản/dự án để vượt giới hạn miễn phí có thể trái Điều khoản của Google; bạn tự chịu trách nhiệm với cách dùng key của mình.
-      Key được mã hóa bằng Windows DPAPI, không bao giờ ghi vào log.</p>
+    <p class="muted small key-note">Nhiều key cùng một project dùng chung hạn mức${tip("Hạn mức của Google tính <b>theo dự án (project)</b>, không theo key: nhiều key tạo trong cùng một project dùng chung một hạn mức — muốn cộng dồn, mỗi key phải thuộc một project riêng.<br>Dùng nhiều tài khoản/dự án để vượt giới hạn miễn phí có thể trái Điều khoản của Google; bạn tự chịu trách nhiệm với cách dùng key của mình.")}</p>
   </div>`;
 }
 

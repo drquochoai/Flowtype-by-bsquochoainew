@@ -287,7 +287,7 @@ fn sanitize(cfg: &mut Value, prev_hotkeys: Option<Vec<String>>, polish_model_onl
     let custom = sanitize_hotkeys(&o["hotkeysCustom"], 12);
     o.insert("hotkeysCustom".into(), json!(custom));
     if !matches!(o["mode"].as_str(), Some("hold" | "toggle")) {
-        o.insert("mode".into(), json!("hold"));
+        o.insert("mode".into(), json!("toggle"));
     }
     let t = clampf(o, "tailMs", 0.0, 1500.0, &d, true);
     o.insert("tailMs".into(), t);
