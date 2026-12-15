@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FlowType</string>
+    <string name="ime_name">FlowType giọng nói</string>
+    <string name="process_text_label">✨ FlowType</string>
+</resources>
