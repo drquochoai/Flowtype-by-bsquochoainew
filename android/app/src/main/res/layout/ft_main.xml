@@ -1,0 +1,272 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="FlowType"
+            android:textSize="26sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Bàn phím đầy đủ + nói thay gõ + biên tập AI"
+            android:textColor="@color/ft_muted"
+            android:textSize="14sp" />
+
+        <!-- ───────────── Setup checklist ───────────── -->
+        <LinearLayout style="@style/FtCard">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical">
+                <TextView style="@style/FtCardTitle" android:text="Bắt đầu" />
+                <TextView android:id="@+id/i_setup" style="@style/FtInfoIcon" />
+            </LinearLayout>
+
+            <!-- 1. key -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:gravity="center_vertical">
+                <TextView android:id="@+id/s_key" style="@style/FtStepMark" />
+                <TextView
+                    android:id="@+id/s_key_label"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="API key Gemini"
+                    android:textSize="15sp" />
+                <TextView android:id="@+id/i_key" style="@style/FtInfoIcon" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/key_box"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="center_vertical">
+                <EditText
+                    android:id="@+id/key_input"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:hint="Dán key (mỗi dòng một key)"
+                    android:importantForAutofill="no"
+                    android:inputType="textMultiLine|textNoSuggestions|textVisiblePassword"
+                    android:maxLines="4"
+                    android:textSize="14sp" />
+                <Button
+                    android:id="@+id/key_save"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:layout_marginLeft="6dp"
+                    android:background="@drawable/ft_btn_primary"
+                    android:paddingLeft="16dp"
+                    android:paddingRight="16dp"
+                    android:text="Lưu"
+                    android:textColor="#FFFFFF" />
+            </LinearLayout>
+
+            <!-- 2. mic -->
+            <LinearLayout style="@style/FtStepRow">
+                <TextView android:id="@+id/s_mic" style="@style/FtStepMark" />
+                <TextView style="@style/FtStepLabel" android:text="Quyền micro" />
+                <Button android:id="@+id/b_mic" style="@style/FtStepButton" android:text="Cấp quyền" />
+            </LinearLayout>
+
+            <!-- 3. enable IME -->
+            <LinearLayout style="@style/FtStepRow">
+                <TextView android:id="@+id/s_ime" style="@style/FtStepMark" />
+                <TextView style="@style/FtStepLabel" android:text="Bật bàn phím FlowType" />
+                <Button android:id="@+id/b_ime" style="@style/FtStepButton" android:text="Mở cài đặt" />
+            </LinearLayout>
+
+            <!-- 4. switch -->
+            <LinearLayout style="@style/FtStepRow">
+                <TextView android:id="@+id/s_pick" style="@style/FtStepMark" />
+                <TextView style="@style/FtStepLabel" android:text="Chọn FlowType làm bàn phím chính" />
+                <TextView android:id="@+id/i_switch" style="@style/FtInfoIcon" />
+                <Button android:id="@+id/b_pick" style="@style/FtStepButton" android:text="Chọn" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- ───────────── Try it ───────────── -->
+        <LinearLayout style="@style/FtCard">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical">
+                <TextView style="@style/FtCardTitle" android:text="Thử ngay" />
+                <TextView android:id="@+id/i_try" style="@style/FtInfoIcon" />
+            </LinearLayout>
+            <EditText
+                android:id="@+id/try_box"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:gravity="top"
+                android:hint="Chạm vào đây rồi chạm 🎤 trên bàn phím"
+                android:inputType="textMultiLine|textCapSentences"
+                android:minLines="3" />
+        </LinearLayout>
+
+        <!-- ───────────── Dictation ───────────── -->
+        <LinearLayout style="@style/FtCard">
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Đọc chính tả"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <LinearLayout style="@style/FtStepRow">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Khi nói"
+                    android:textColor="@color/ft_muted"
+                    android:textSize="13sp" />
+                <TextView android:id="@+id/i_voiceui" style="@style/FtInfoIcon" />
+                <LinearLayout
+                    android:id="@+id/voiceui_row"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center_vertical" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/FtStepRow">
+                <Switch android:id="@+id/sw_auto" style="@style/FtSwitchRow" android:text="Tự nghe ngay khi mở bàn phím" />
+                <TextView android:id="@+id/i_auto" style="@style/FtInfoIcon" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- ───────────── AI edit ───────────── -->
+        <LinearLayout style="@style/FtCard">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical">
+                <Switch android:id="@+id/sw_polish" style="@style/FtSwitchRow" android:text="✨ Biên tập AI sau khi nói" android:textStyle="bold" android:textSize="16sp" />
+                <TextView android:id="@+id/i_polish" style="@style/FtInfoIcon" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:gravity="center_vertical">
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Kiểu biên tập"
+                    android:textColor="@color/ft_muted"
+                    android:textSize="13sp" />
+                <TextView android:id="@+id/i_style" style="@style/FtInfoIcon" />
+            </LinearLayout>
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:scrollbars="none">
+                <LinearLayout
+                    android:id="@+id/style_row"
+                    android:layout_width="wrap_content"
+                    android:layout_height="34dp"
+                    android:orientation="horizontal" />
+            </HorizontalScrollView>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center_vertical">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Ngôn ngữ đầu ra"
+                    android:textColor="@color/ft_muted"
+                    android:textSize="13sp" />
+                <TextView android:id="@+id/i_lang" style="@style/FtInfoIcon" />
+                <Spinner
+                    android:id="@+id/sp_lang"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- ───────────── Select → FlowType ───────────── -->
+        <!-- ───────────── Keyboard (HeliBoard settings) ───────────── -->
+        <LinearLayout style="@style/FtCard">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical">
+                <TextView style="@style/FtCardTitle" android:text="Bàn phím" />
+                <TextView android:id="@+id/i_kb" style="@style/FtInfoIcon" />
+            </LinearLayout>
+            <Button
+                android:id="@+id/b_kb_settings"
+                style="@style/FtStepButton"
+                android:text="Ngôn ngữ, giao diện, gõ phím…" />
+        </LinearLayout>
+
+        <!-- ───────────── Vietnamese typing ───────────── -->
+        <LinearLayout style="@style/FtCard">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical">
+                <TextView style="@style/FtCardTitle" android:text="Gõ tiếng Việt" />
+                <TextView android:id="@+id/i_vi" style="@style/FtInfoIcon" />
+            </LinearLayout>
+            <LinearLayout
+                android:id="@+id/vi_row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center_vertical" />
+            <LinearLayout style="@style/FtStepRow">
+                <Switch android:id="@+id/sw_vi_new" style="@style/FtSwitchRow" android:text="Bỏ dấu kiểu mới (hoà, thuý)" />
+            </LinearLayout>
+            <LinearLayout style="@style/FtStepRow">
+                <TextView android:id="@+id/vi_status" style="@style/FtStepLabel" android:text="Bàn phím Tiếng Việt" />
+                <Button android:id="@+id/b_vi_add" style="@style/FtStepButton" android:text="Thêm" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout style="@style/FtCard">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical">
+                <TextView style="@style/FtCardTitle" android:text="Bôi đen chữ → ✨ FlowType" />
+                <TextView android:id="@+id/i_process" style="@style/FtInfoIcon" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/version"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:gravity="center"
+            android:textColor="@color/ft_muted"
+            android:textSize="12sp" />
+    </LinearLayout>
+</ScrollView>

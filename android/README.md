@@ -6,20 +6,25 @@ Phần gõ phím dựa trên **[HeliBoard](https://github.com/Helium314/HeliBoar
 
 | | Cách dùng |
 |---|---|
-| 🎤 **Nói thay gõ** | Chạm 🎤 ở góc phải thanh gợi ý → **nghe ngay** → nói → chạm ■ → chữ được chèn. Chip ✨ AI (biên tập), 🌐 (dịch nhanh), ⌨ về bàn phím. |
+| 🎤 **Nói thay gõ** | Chạm 🎤 ở góc phải thanh gợi ý → **nghe ngay**. Mặc định *Giữ bàn phím*: phím vẫn hiện, thanh trên cùng thành **✕ Hủy · chữ đang nói · ✨ · ■**, lời nói hiện trực tiếp trong ô nhập; chạm ■ → (biên tập AI nếu bật) → chốt. Gõ phím giữa chừng = giữ phần đã nói. Tùy chọn *Bảng lớn*: bảng có micro to phủ vùng phím (cũng có ✕ Hủy). |
+| 🇻🇳 **Telex / VNI** | Khi bàn phím ở Tiếng Việt (🌐 để đổi). Telex: `tieengs` → tiếng, `nguowif` → người, `dd` → đ; VNI: `tie6ng1` → tiếng. Gõ lại phím dấu để bỏ dấu. Chỉnh trong app FlowType → *Gõ tiếng Việt*. |
+| 📖 **Từ điển** | Kèm sẵn English (US) và Tiếng Việt (`main_vi`, bản thử nghiệm từ kho từ điển HeliBoard). Ngôn ngữ khác: Cài đặt bàn phím → Ngôn ngữ → thêm từ điển (tải từ [kho từ điển](https://codeberg.org/Helium314/aosp-dictionaries)). |
 | ✨ **Bôi đen → ✨ FlowType** | Bôi đen chữ trong mọi ứng dụng → ⋮ → ✨ FlowType → AI viết lại → **Thay thế**. |
 
 ## Mã FlowType nằm ở đâu
 
 - `app/src/main/java/app/flowtype/`: toàn bộ phần FlowType.
-  - `FlowVoice.kt`: bảng nghe, phủ lên vùng phím (cùng kích thước nên bàn phím không bị nhảy). Chữ được chèn qua `LatinIME.onTextInput`, tức đúng đường của HeliBoard, nên gợi ý từ và con trỏ không bị lệch.
+  - `FlowVoice.kt`: giao diện nói — thanh một hàng thay thanh gợi ý (chữ hiện trực tiếp trong ô dưới dạng composing qua `RichInputConnection`) hoặc bảng lớn phủ vùng phím. Chữ cuối được chèn qua `LatinIME.onTextInput`, đúng đường của HeliBoard, nên gợi ý từ và con trỏ không bị lệch.
+  - `VietIme.kt`: bộ gõ Telex/VNI (đặt dấu theo quy tắc chuẩn, kiểm tra âm tiết hợp lệ). Test: `app/src/test/java/app/flowtype/VietImeTest.kt`. `VietMode.kt`: chỉ bật khi ngôn ngữ bàn phím là `vi`.
   - `Dictation.kt`, `LiveClient.kt`: micro và Gemini Live, dùng chung giao thức với bản Windows.
   - `Polish.kt`: biên tập AI, dùng chuỗi model kèm hedge.
   - `Prefs.kt`: API key được mã hóa bằng Android Keystore.
   - `MainActivity.kt`: màn hình cài đặt 4 bước, cũng là biểu tượng trên màn hình chính.
   - `ProcessTextActivity.kt`: mục ✨ FlowType trong menu khi bôi đen chữ.
 - Các chỗ sửa trong mã HeliBoard đều có chú thích `FlowType:`. Tìm bằng `grep -rn "FlowType" app/src/main/java/helium314`.
-  - `LatinIME.java`: phím 🎤 mở FlowVoice thay vì chuyển sang bàn phím giọng nói khác; có thêm hàm `flowCommitTypedWord()`.
+  - `LatinIME.java`: phím 🎤 mở FlowVoice thay vì chuyển sang bàn phím giọng nói khác; có thêm `flowCommitTypedWord()`, `flowSetLiveText()`, `flowCommitLiveText()`.
+  - `InputLogic.java`: `handleVietnamese()` — Telex/VNI thay từ đang gõ (hoặc các chữ ngay trước con trỏ khi ô không có gợi ý).
+  - `Defaults.kt`: hiện phím 🌐 đổi ngôn ngữ khi có từ 2 ngôn ngữ.
   - `InputAttributes.java`, `KeyboardSwitcher.java`, `PopupKeysKeyboardView.java`: phím 🎤 luôn dùng được.
   - `SystemBroadcastReceiver.java`: bỏ đoạn tự tắt tiến trình, vì đoạn đó làm đóng luôn màn hình cài đặt FlowType.
   - `KeyboardWrapperView.kt`: đặt bảng nghe đúng chỗ ở chế độ gõ một tay.

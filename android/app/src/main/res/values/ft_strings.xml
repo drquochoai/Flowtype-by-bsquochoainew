@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ft_app_name" translatable="false">FlowType</string>
+    <string name="ft_process_text_label" translatable="false">✨ FlowType</string>
+    <string name="ft_settings_title" translatable="false">FlowType: giọng nói &amp; AI</string>
+</resources>
