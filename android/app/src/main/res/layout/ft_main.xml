@@ -124,6 +124,21 @@
                 android:minLines="3" />
         </LinearLayout>
 
+        <!-- ───────────── Keyboard (HeliBoard settings) ───────────── -->
+        <LinearLayout style="@style/FtCard">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical">
+                <TextView style="@style/FtCardTitle" android:text="Bàn phím" />
+                <TextView android:id="@+id/i_kb" style="@style/FtInfoIcon" />
+            </LinearLayout>
+            <Button
+                android:id="@+id/b_kb_settings"
+                style="@style/FtStepButton"
+                android:text="⚙ Mở cài đặt bàn phím" />
+        </LinearLayout>
+
         <!-- ───────────── Dictation ───────────── -->
         <LinearLayout style="@style/FtCard">
             <TextView
@@ -208,22 +223,6 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1" />
             </LinearLayout>
-        </LinearLayout>
-
-        <!-- ───────────── Select → FlowType ───────────── -->
-        <!-- ───────────── Keyboard (HeliBoard settings) ───────────── -->
-        <LinearLayout style="@style/FtCard">
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical">
-                <TextView style="@style/FtCardTitle" android:text="Bàn phím" />
-                <TextView android:id="@+id/i_kb" style="@style/FtInfoIcon" />
-            </LinearLayout>
-            <Button
-                android:id="@+id/b_kb_settings"
-                style="@style/FtStepButton"
-                android:text="Ngôn ngữ, giao diện, gõ phím…" />
         </LinearLayout>
 
         <!-- ───────────── Vietnamese typing ───────────── -->

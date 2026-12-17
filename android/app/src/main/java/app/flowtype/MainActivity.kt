@@ -165,6 +165,7 @@ class MainActivity : Activity() {
         if (sp.getString(helium314.keyboard.latin.settings.Settings.PREF_ENABLED_SUBTYPES, "").isNullOrEmpty())
             SubtypeSettings.getEnabledSubtypes(true).toList().forEach { SubtypeSettings.addEnabledSubtype(sp, it) }
         SubtypeSettings.addEnabledSubtype(sp, vi)
+        SubtypeSettings.setSelectedSubtype(sp, vi) // start in Tiếng Việt (Telex); 🌐 switches to English
     }
 
     /** DEBUG builds only: keys pushed by the test script (file is deleted right after reading). */
