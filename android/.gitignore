@@ -17,3 +17,7 @@ tools/*.txt
 *.sh
 *.jks
 *.keystore
+
+# FlowType: Play upload key settings (scripts/play-setup.ps1) — never commit
+keystore.properties
+play-service-account*.json

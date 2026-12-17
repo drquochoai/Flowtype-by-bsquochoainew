@@ -1,0 +1,115 @@
+# FlowType Android → Google Play (tự động). Hướng dẫn đầy đủ: PUBLISH-TO-GOOGLE-PLAY-AUTOMATIC.md
+#
+# Chạy khi đẩy tag android-v<phiên bản> (task Zed "📱 Android: Phát hành lên Google Play" làm việc này),
+# hoặc bấm tay: Actions → "Android → Google Play" → Run workflow (chọn track).
+# Làm gì:  build AAB + APK đã ký bằng upload key → upload AAB lên Google Play (track mặc định: alpha = Closed testing)
+#          → đăng APK lên GitHub Releases (bản thử nghiệm, cài tay được).
+# Secrets cần có (scripts/play-setup.ps1 tự đặt): FT_KEYSTORE_BASE64, FT_KEYSTORE_PASSWORD, FT_KEY_ALIAS,
+#          FT_KEY_PASSWORD, PLAY_SERVICE_ACCOUNT_JSON.
+# Variables (tùy chọn, Settings → Secrets and variables → Actions → Variables):
+#          PLAY_TRACK  = internal | alpha | beta | production   (mặc định alpha)
+#          PLAY_STATUS = completed | draft                      (mặc định completed; dùng draft khi app chưa từng được duyệt)
+
+name: Android → Google Play
+
+on:
+  push:
+    tags: ["android-v*"]
+  workflow_dispatch:
+    inputs:
+      track:
+        description: "Track trên Google Play"
+        type: choice
+        options: [alpha, internal, beta, production]
+        default: alpha
+      upload:
+        description: "Upload lên Google Play (bỏ chọn = chỉ build)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-play
+  cancel-in-progress: false
+
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: android-actions/setup-android@v3
+
+      - name: NDK (thư viện C++ từ điển của HeliBoard)
+        run: sdkmanager --install "ndk;29.0.14206865" > /dev/null
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Phiên bản
+        id: ver
+        run: |
+          v=$(grep -m1 -oP 'val ftVersionName = "\K[0-9.]+' app/build.gradle.kts)
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          if [[ "$GITHUB_REF_TYPE" == "tag" && "$GITHUB_REF_NAME" != "android-v$v" ]]; then
+            echo "::error::Tag $GITHUB_REF_NAME không khớp ftVersionName $v trong android/app/build.gradle.kts"; exit 1
+          fi
+
+      - name: Upload key
+        env:
+          FT_KEYSTORE_BASE64: ${{ secrets.FT_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$FT_KEYSTORE_BASE64" ]; then echo "::error::Thiếu secret FT_KEYSTORE_BASE64 — chạy scripts/play-setup.ps1"; exit 1; fi
+          echo "$FT_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+
+      - name: Build AAB + APK (release)
+        env:
+          FT_KEYSTORE_FILE: ${{ runner.temp }}/upload.jks
+          FT_KEYSTORE_PASSWORD: ${{ secrets.FT_KEYSTORE_PASSWORD }}
+          FT_KEY_ALIAS: ${{ secrets.FT_KEY_ALIAS }}
+          FT_KEY_PASSWORD: ${{ secrets.FT_KEY_PASSWORD }}
+        run: ./gradlew bundleRelease assembleRelease --no-configuration-cache --console=plain
+
+      - name: Upload lên Google Play
+        if: github.event_name == 'push' || inputs.upload
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: app.flowtype.android
+          releaseFiles: android/app/build/outputs/bundle/release/app-release.aab
+          track: ${{ inputs.track || vars.PLAY_TRACK || 'alpha' }}
+          status: ${{ vars.PLAY_STATUS || 'completed' }}
+          mappingFile: android/app/build/outputs/mapping/release/mapping.txt
+          whatsNewDirectory: android/distribution/whatsnew
+
+      - name: Lưu AAB + APK (tab Artifacts)
+        uses: actions/upload-artifact@v4
+        with:
+          name: FlowType-Android-${{ steps.ver.outputs.version }}
+          path: |
+            android/app/build/outputs/bundle/release/app-release.aab
+            android/app/build/outputs/apk/release/*.apk
+
+      - name: GitHub Release (APK cài tay)
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ steps.ver.outputs.version }}
+        run: |
+          cp app/build/outputs/apk/release/FlowType_${V}-release.apk "FlowType-Android-${V}.apk"
+          notes=$(cat distribution/whatsnew/whatsnew-vi-VN 2>/dev/null || true)
+          gh release create "$GITHUB_REF_NAME" "FlowType-Android-${V}.apk" --prerelease \
+            --title "FlowType Android ${V} (thử nghiệm)" --notes "${notes}
+
+          Cài trên Google Play (khi đã được duyệt) hoặc tải APK ở dưới để cài tay." || \
+          gh release upload "$GITHUB_REF_NAME" "FlowType-Android-${V}.apk" --clobber

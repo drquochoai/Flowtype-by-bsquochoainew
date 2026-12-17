@@ -1,4 +1,25 @@
 import com.android.build.api.variant.ApplicationVariant
+import java.util.Properties
+
+// FlowType: version lives in ONE place. versionCode is derived (0.2.1 → 201) so local builds and CI always agree
+// and every version bump gives Google Play a higher code. Bump it with the Zed task "Phát hành lên Google Play".
+val ftVersionName = "0.2.0"
+val ftVersionCode = ftVersionName.split(".").map { it.toInt() }.let { (a, b, c) -> a * 10000 + b * 100 + c }
+
+// FlowType: Play upload key. CI: env FT_KEYSTORE_FILE / FT_KEYSTORE_PASSWORD / FT_KEY_ALIAS / FT_KEY_PASSWORD
+// (from GitHub secrets). Local: android/keystore.properties (git-ignored, written by scripts/play-setup.ps1).
+val ftSigning: Map<String, String>? = run {
+    val env = System.getenv()
+    if (!env["FT_KEYSTORE_FILE"].isNullOrBlank()) return@run mapOf(
+        "file" to env["FT_KEYSTORE_FILE"]!!, "storePassword" to env["FT_KEYSTORE_PASSWORD"].orEmpty(),
+        "alias" to env["FT_KEY_ALIAS"].orEmpty(), "keyPassword" to env["FT_KEY_PASSWORD"].orEmpty(),
+    )
+    val f = rootProject.file("keystore.properties")
+    if (!f.exists()) return@run null
+    val p = Properties().apply { f.inputStream().use { load(it) } }
+    mapOf("file" to p.getProperty("storeFile"), "storePassword" to p.getProperty("storePassword"),
+        "alias" to p.getProperty("keyAlias"), "keyPassword" to p.getProperty("keyPassword"))
+}
 
 plugins {
     id("com.android.application")
@@ -13,8 +34,8 @@ android {
         applicationId = "app.flowtype.android" // FlowType (keyboard part based on HeliBoard 4.2)
         minSdk = 26
         targetSdk = 37
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = ftVersionCode
+        versionName = ftVersionName
         ndk {
             abiFilters.clear()
             abiFilters.addAll(listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64"))
@@ -22,10 +43,19 @@ android {
         proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
     }
 
+    signingConfigs {
+        if (ftSigning != null) create("upload") {
+            storeFile = file(ftSigning["file"]!!)
+            storePassword = ftSigning["storePassword"]
+            keyAlias = ftSigning["alias"]
+            keyPassword = ftSigning["keyPassword"]
+        }
+    }
+
     buildTypes {
         release {
-            // FlowType: signed with the debug key for now (sideload); replace with a real keystore before store release
-            signingConfig = signingConfigs.getByName("debug")
+            // FlowType: Play upload key when configured; otherwise the debug key (sideload-only builds)
+            signingConfig = signingConfigs.findByName("upload") ?: signingConfigs.getByName("debug")
             isMinifyEnabled = true
             isShrinkResources = false
             isDebuggable = false

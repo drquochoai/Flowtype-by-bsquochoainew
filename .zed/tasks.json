@@ -1,0 +1,56 @@
+// FlowType — task 1 click trong Zed: Ctrl+Shift+P → "task: spawn" (hoặc Alt+Shift+T) → chọn task.
+// Hướng dẫn Google Play: PUBLISH-TO-GOOGLE-PLAY-AUTOMATIC.md
+[
+  {
+    "label": "📱 Android: Phát hành lên Google Play (1 click)",
+    "command": "powershell",
+    "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "android/scripts/play-release.ps1"],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "use_new_terminal": true,
+    "allow_concurrent_runs": false,
+    "reveal": "always"
+  },
+  {
+    "label": "📱 Android: Phát hành lên Google Play — tăng phiên bản phụ (0.x.0)",
+    "command": "powershell",
+    "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "android/scripts/play-release.ps1", "-Bump", "minor"],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "use_new_terminal": true,
+    "allow_concurrent_runs": false,
+    "reveal": "always"
+  },
+  {
+    "label": "📱 Android: Thiết lập Google Play (chạy 1 lần)",
+    "command": "powershell",
+    "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "android/scripts/play-setup.ps1"],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "use_new_terminal": true,
+    "allow_concurrent_runs": false,
+    "reveal": "always"
+  },
+  {
+    "label": "📱 Android: Build AAB cho lần upload đầu tiên",
+    "command": "powershell",
+    "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "android/scripts/play-build-aab.ps1"],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "use_new_terminal": true,
+    "allow_concurrent_runs": false,
+    "reveal": "always"
+  },
+  {
+    "label": "📱 Android: Build debug + cài vào điện thoại/máy ảo",
+    "command": "powershell",
+    "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "android/build-debug.ps1", "-Install"],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "use_new_terminal": true,
+    "allow_concurrent_runs": false,
+    "reveal": "always"
+  },
+  {
+    "label": "📱 Android: Xem lượt phát hành gần nhất (GitHub Actions)",
+    "command": "gh",
+    "args": ["run", "list", "--workflow", "android-play.yml", "--limit", "5"],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "reveal": "always"
+  }
+]
